@@ -1,4 +1,11 @@
 
+Professor Boyd-GraberYing is Professor of Natural Language Processing and Human–AI Collaboration in the College of Computing & Data Science. 
+
+Professor Boyd-Graber was first recognized internationally for his work on the evaluation of language models, arguing against the use of perplexity in sensemaking evaluations in NeurIPS best student paper award honorable mention. He won the Karen Spärk Jones Award for his work on the development and evaluation of interactive, efficient AI models.  He bridged the use of probabilistic and neural topic models (a NAACL best paper).  More recently, his research has focused on evaluation techniques for AI: how to recognize bad questions in leaderboards, effective annotation (CoNLL best paper), creating human-in-the-loop adversarial datasets (EMNLP best theme paper), how to efficiently measure agent skill, and how to measure how adversarial a dataset is (a NAACL Outstanding Paper).  He has also argued for measuring AI capability by how much it helps a user, not by how much a user prefers the output and has applied this to question answering, coding, and education scenarios.
+
+He was elected to the board of the Association for Computational Linguistics in 2024.  Six of his former PhD advisees are currently tenure-track faculty, and he has an Erdős number of 2 or a Bacon number of 3.
+
+================
 
 Jordan Boyd-Graber is a full professor at the University of Maryland.  He has worked on model evaluations for human-centered topic models, psychologically inspired leaderboards, human–computer machine translation, and question answering.  He also contributed new models for improving generative models with RL, interactive approaches for question answering, topic models, and negotiations. Of his twenty former PhD students, seven have gone on to tenure track positions.  He and his students have been recognized with paper awards at  EMNLP (2023), IUI (2018), NAACL (2016), and NeurIPS (2009, 2015), and he won the 2015 Karen Spärk Jones Award and a 2017 NSF CAREER Award.  He served as PC for ACL 2023, SAC for EMNLP and NAACL, AC for ACL, NAACL, EMNLP, and NeurIPS, Poster Chair for EMNLP 2022, Tutorial Chair for ACL 2017, and Advisor for the ACL 2014 SRW.
 
