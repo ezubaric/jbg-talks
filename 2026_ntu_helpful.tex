@@ -17,6 +17,7 @@
 \usepackage[normalem]{ulem}
 \usepackage{multirow}
 \usepackage{tikz}
+\usetikzlibrary{calc}
 
 \pgfdeclareimage[width=\paperwidth]{mybackground}{../../common/boulder.pdf}
 
@@ -140,6 +141,15 @@
 #4
 \end{block}
 \endgroup
+}
+
+\newcommand{\resultannotate}[2]{%
+\begin{tikzpicture}
+\node[anchor=south west,inner sep=0] (chart) at (0,0) {\includegraphics[width=\linewidth,height=.63\textheight,keepaspectratio]{#1}};
+\begin{scope}[shift={(chart.south west)},x={($(chart.south east)-(chart.south west)$)},y={($(chart.north west)-(chart.south west)$)}]
+#2
+\end{scope}
+\end{tikzpicture}%
 }
 
 \input{discotrace_ppt/rst_tree.tex}

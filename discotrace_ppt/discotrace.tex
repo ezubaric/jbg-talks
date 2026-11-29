@@ -236,13 +236,6 @@ Can language be described by math?
 \includegraphics[width=\linewidth,height=.78\textheight,keepaspectratio]{discotrace_ppt/building_discotrace.png}
 \end{frame}
 
-\begin{frame}[t]{How can we construct these traces?}
-\scriptsize
-
-We use rhetorical structure theory parses (RST)  as a first pass at representation:Text is represented as a binary constituent treeClause-like leaves represent atomic spans of the text, called elementary discourse units (EDU)EDUs recursively merge until the root represents the full text.We use an xlm-roberta-large model trained on RST-DT\par
-Step 1
-
-\end{frame}
 
 \begin{frame}[t]{RST helps us represent text structure as a first pass}
 \scriptsize
@@ -286,22 +279,6 @@ Step 1
 
 \end{frame}
 
-\begin{frame}[t]{We can label segments with acts from different families.}
-\scriptsize
-
-Step 2\par
-Answer the Question\par
-Seek Information\par
-Comment on the Question\par
-Redirect the Question\par
-No-Op\par
-comment on the question\par
-ask the asker something\par
-talk about the question\par
-send the asker elsewhere\par
-nothing that answers
-
-\end{frame}
 
 \begin{frame}[t]{Families have different QA-related discourse acts.}
 \begin{columns}[T,onlytextwidth]
@@ -355,77 +332,8 @@ nothing that answers
 \only<5>{\textbf{Presentational:} "Thanks for asking!"}}
 \end{frame}
 
-\begin{frame}[t]{Segments are automatically labeled with GPT-4.1.}
-\tiny
 
-\begin{columns}[T,onlytextwidth]
-\column{.5\linewidth}
-Step 2\par
-Answer the Question\par
-Seek Information\par
-Comment on the Question\par
-Redirect the Question\par
-No-Op\par
-comment on the question\par
-ask the asker something\par
-talk about the question\par
-send the asker elsewhere\par
-nothing that answers\par
-assert answer\par
-provide background\par
-provide reasoning\par
-provide examples\par
-provide recommendation\par
-cite external source
-\column{.5\linewidth}
-Answer outside interpretation space\par
-clarification\par
-probe context\par
-counter-question\par
-Surface interpretations\par
-reject presupposition\par
-correct fact / term\par
-comment on the question\par
-redirect formulation\par
-Direct to Resource\par
-Recommend Expert\par
-Non-answer\par
-Presentational\par
-Aside/Other Remark\par
-Offer\par
-labeled with gpt-4.1, human validated sample
-\end{columns}
 
-\end{frame}
-
-\begin{frame}[t]{Segments are automatically labeled with GPT-4.1.}
-\scriptsize
-\begin{center}\includegraphics[height=.30\textheight,width=.44\linewidth,keepaspectratio]{discotrace_ppt/rst.png}\end{center}
-Step 2\par
-Surface interpretations\par
-assert answer
-
-\end{frame}
-
-\begin{frame}[t]{We generate an interpretation space of a question}
-\scriptsize
-\begin{center}\includegraphics[height=.30\textheight,width=.44\linewidth,keepaspectratio]{discotrace_ppt/asklinguistics.png}\end{center}
-Step 3\par
-Can language be described by math?\par
-Can math usefully describe a range of linguistic phenomena?\par
-1\par
-Can math describe the totality of linguistic phenomena?\par
-2\par
-Can math accurately represent the causal processes behind human language?\par
-3\par
-Can the grammar of a language be written in formal mathematical notation?\par
-4\par
-Interpretation Space\par
-Generate an interpretation space from using adjusted methodology from Srikanth et al. 2025\par
-gpt-4.1\par
-claude-sonnet-4.6
-
-\end{frame}
 
 \begin{frame}[t]{Not all acts are interpretation-eligible!}
 \begin{columns}[T,onlytextwidth]
@@ -475,52 +383,7 @@ claude-sonnet-4.6
 {\large\includegraphics[height=1.1em,keepaspectratio]{discotrace_ppt/star.png}\quad A starred act can be paired with a question interpretation.}
 \end{frame}
 
-\begin{frame}[t]{Matching Segments with Question Interpretations}
-\tiny
 
-\begin{columns}[T,onlytextwidth]
-\column{.5\linewidth}
-Step 3\par
-Can math usefully describe a range of linguistic phenomena?\par
-1\par
-Can math describe the totality of linguistic phenomena?\par
-2\par
-Can math accurately represent the causal processes behind human language?\par
-3\par
-Can the grammar of a language be written in formal mathematical notation?\par
-4
-\column{.5\linewidth}
-Interpretation Space\par
-Is the question ``can math usefully describe a range of linguistic phenomena'' or is it ``can math describe the totality of linguistic phenomena''? Does ``describe'' entail "accurately represents the causal sequence of production and comprehension processes that actually occur in humans" or does it just mean "produce similar output"?\par
-The answer could be ``yes'' for all of those,\par
-Segment 1\par
-Segment 2\par
-but it's most transparently a yes for the combo of 'a range' and 'similar output'.\par
-Segment 3\par
-gpt-4.1
-\end{columns}
-
-\end{frame}
-
-\begin{frame}[t]{Building a DiscoTrace}
-\scriptsize
-
-Question\par
-Answer\par
-DiscoTrace\par
-disambiguate or surface interpretations\par
-1\par
-2\par
-3\par
-Assert answer\par
-1\par
-2\par
-3\par
-Assert answer\par
-1\par
-What can we do with this??
-
-\end{frame}
 
 \begin{frame}[t]{Building a DiscoTrace}
 \scriptsize
@@ -529,26 +392,6 @@ Compare how humans and LLMs answer!
 
 \end{frame}
 
-\begin{frame}[t]{A community's strategy is a distribution over moves}
-\scriptsize
-\begin{center}\includegraphics[height=.30\textheight,width=.44\linewidth,keepaspectratio]{discotrace_ppt/nsq.png}\end{center}
-assert answer\par
-Provide background\par
-Provide Reasoning\par
-assert answer\par
-clarification\par
-assert answer\par
-clarification\par
-Redirect Formulation\par
-…\par
-assert answer\par
-Provide background\par
-Provide Reasoning\par
-clarification\par
-Surface interpretations\par
-clarification
-\begin{block}{Strategy and execution}The distribution over moves describes community strategy; a particular answer is one execution.\end{block}
-\end{frame}
 
 \begin{frame}[plain]
 \centering
@@ -569,7 +412,8 @@ low = same policy
 \begin{frame}[t]{Communities have preferences for different answering strategies.}
 \begin{columns}[T,onlytextwidth]
 \column{.63\linewidth}
-\includegraphics[width=\linewidth,height=.62\textheight,keepaspectratio]{discotrace_ppt/cross_reddit_perplexity_human.png}
+\resultannotate{discotrace_ppt/cross_reddit_perplexity_human.png}{%
+\fill[white] (.24,.22) rectangle (.97,.96);}
 \column{.35\linewidth}
 \large Rows are training communities; columns are evaluated communities. Darker cells mean higher cross-perplexity: the answer moves are more surprising.
 
@@ -579,8 +423,13 @@ low = same policy
 \begin{frame}[t]{Communities have preferences for different answering strategies.}
 \begin{columns}[T,onlytextwidth]
 \column{.63\linewidth}
-\includegraphics[width=\linewidth,height=.62\textheight,keepaspectratio]{discotrace_ppt/cross_reddit_perplexity_human.png}
+\resultannotate{discotrace_ppt/cross_reddit_perplexity_human.png}{%
+\fill[white] (.22,.22) rectangle (.59,.96);
+\draw[familyanswer,very thick,rounded corners] (.58,.02) rectangle (.86,.96);}
 \column{.35\linewidth}
+\includegraphics[height=.07\textheight,keepaspectratio]{discotrace_ppt/nsq.png}\hspace{.4em}
+\includegraphics[height=.07\textheight,keepaspectratio]{discotrace_ppt/ootl.png}\hspace{.4em}
+\includegraphics[height=.07\textheight,keepaspectratio]{discotrace_ppt/eli5.png}\par\medskip
 \large Generic question-answering communities are predicted well by many other communities.
 
 \end{columns}
@@ -589,7 +438,10 @@ low = same policy
 \begin{frame}[t]{Communities have preferences for different answering strategies.}
 \begin{columns}[T,onlytextwidth]
 \column{.63\linewidth}
-\includegraphics[width=\linewidth,height=.62\textheight,keepaspectratio]{discotrace_ppt/cross_reddit_perplexity_human.png}
+\resultannotate{discotrace_ppt/cross_reddit_perplexity_human.png}{%
+\fill[white,opacity=.5] (.44,.20) rectangle (.85,.94);
+\fill[white,opacity=.5] (.23,.20) rectangle (.44,.69);
+\draw[familycomment,very thick,rounded corners] (.23,.69) rectangle (.44,.94);}
 \column{.35\linewidth}
 \large Expert communities predict one another across subjects. Academic register matters more than topic.
 
@@ -599,9 +451,17 @@ low = same policy
 \begin{frame}[t]{Communities have preferences for different answering strategies.}
 \begin{columns}[T,onlytextwidth]
 \column{.63\linewidth}
-\includegraphics[width=\linewidth,height=.62\textheight,keepaspectratio]{discotrace_ppt/cross_reddit_perplexity_human.png}
+\resultannotate{discotrace_ppt/cross_reddit_perplexity_human.png}{%
+\draw[familycomment,very thick] (.44,.78) circle [x radius=.04,y radius=.05];
+\draw[familycomment,very thick] (.30,.62) circle [x radius=.04,y radius=.05];
+\draw[familyanswer,very thick] (.61,.54) circle [x radius=.04,y radius=.05];
+\draw[familyanswer,very thick] (.54,.46) circle [x radius=.04,y radius=.05];}
 \column{.35\linewidth}
-\large History and AskHistorians differ more than AskLinguistics and AskEconomics. Topic alone does not determine strategy.
+\includegraphics[height=.07\textheight,keepaspectratio]{discotrace_ppt/ask_hist.png}\,vs\,
+\includegraphics[height=.07\textheight,keepaspectratio]{discotrace_ppt/history.png}\par
+\includegraphics[height=.07\textheight,keepaspectratio]{discotrace_ppt/sbp.png}\,vs\,
+\includegraphics[height=.07\textheight,keepaspectratio]{discotrace_ppt/btb.png}\par\medskip
+\large Topic alone does not determine strategy.
 
 \end{columns}
 \end{frame}
@@ -609,7 +469,8 @@ low = same policy
 \begin{frame}[t]{Communities have preferences for different answering strategies.}
 \begin{columns}[T,onlytextwidth]
 \column{.63\linewidth}
-\includegraphics[width=\linewidth,height=.62\textheight,keepaspectratio]{discotrace_ppt/cross_reddit_perplexity_human.png}
+\resultannotate{discotrace_ppt/cross_reddit_perplexity_human.png}{%
+\draw[redditred,very thick,rounded corners] (.23,.20) rectangle (.85,.94);}
 \column{.35\linewidth}
 \large ScienceBasedParenting and BeyondTheBump differ too. Question answering is not one size fits all.
 
@@ -619,8 +480,12 @@ low = same policy
 \begin{frame}[t]{...but LLMs do not match these communities.}
 \begin{columns}[T,onlytextwidth]
 \column{.63\linewidth}
-\includegraphics[width=\linewidth,height=.62\textheight,keepaspectratio]{discotrace_ppt/cross_reddit_perplexity_human_llm.png}
+\resultannotate{discotrace_ppt/cross_reddit_perplexity_human_llm.png}{%
+\fill[white,opacity=.40] (.22,.20) rectangle (.49,.92);
+\fill[white,opacity=.40] (.65,.20) rectangle (.85,.92);
+\draw[redditred,very thick,rounded corners] (.49,.20) rectangle (.65,.92);}
 \column{.35\linewidth}
+\includegraphics[height=.10\textheight,keepaspectratio]{discotrace_ppt/claude.png}\par\smallskip
 \large LLM answers have much higher cross-perplexity than human answers. Their discourse moves do not fit the diversity of human community norms.
 
 \end{columns}
@@ -631,6 +496,7 @@ low = same policy
 \column{.63\linewidth}
 \includegraphics[width=\linewidth,height=.62\textheight,keepaspectratio]{discotrace_ppt/subreddit_rules.png}
 \column{.35\linewidth}
+\includegraphics[height=.12\textheight,keepaspectratio]{discotrace_ppt/ask_hist.png}\par\medskip
 \large We tell models to answer according to a community's rules, such as the academic standards of AskHistorians.
 
 \end{columns}
@@ -638,18 +504,24 @@ low = same policy
 
 \begin{frame}[t]{Prompting helps, but does not close the gap.}
 \begin{columns}[T,onlytextwidth]
-\column{.63\linewidth}
-\includegraphics[width=\linewidth,height=.62\textheight,keepaspectratio]{discotrace_ppt/diff_llms.png}
-\column{.35\linewidth}
-\large Mimicking a community lowers cross-perplexity, but the model remains farther from human answers than human communities are from each other.
-
+\column{.38\linewidth}
+\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{discotrace_ppt/subreddit_rules.png}\par
+\includegraphics[height=.07\textheight,keepaspectratio]{discotrace_ppt/ask_hist.png}
+\column{.60\linewidth}
+\resultannotate{discotrace_ppt/diff_llms.png}{%
+\fill[white,opacity=.32] (.18,.24) rectangle (.72,.88);
+\draw[familycomment,very thick,rounded corners] (.75,.23) rectangle (.88,.84);}
 \end{columns}
+\vfill
+\large Mimicking community guidelines reduces perplexity, but does not close the gap to human answers.
 \end{frame}
 
 \begin{frame}[t]{LLMs choose breadth over depth.}
 \begin{columns}[T,onlytextwidth]
 \column{.63\linewidth}
-\includegraphics[width=\linewidth,height=.62\textheight,keepaspectratio]{discotrace_ppt/num_interpretations_default_panel.png}
+\resultannotate{discotrace_ppt/num_interpretations_default_panel.png}{%
+\fill[familyseek,opacity=.14] (.17,.08) rectangle (.27,.91);
+\draw[familyseek,very thick] (.17,.08) rectangle (.27,.91);}
 \column{.35\linewidth}
 \large For interpretations addressed by fewer than 10\% of humans, Haiku addresses them over 20\% of the time and Qwen over 40\%.
 
@@ -659,7 +531,9 @@ low = same policy
 \begin{frame}[t]{Community prompting can increase breadth.}
 \begin{columns}[T,onlytextwidth]
 \column{.63\linewidth}
-\includegraphics[width=\linewidth,height=.62\textheight,keepaspectratio]{discotrace_ppt/num_interpretations_prompt_panel.png}
+\resultannotate{discotrace_ppt/num_interpretations_prompt_panel.png}{%
+\fill[familyseek,opacity=.14] (.17,.08) rectangle (.27,.91);
+\draw[familyseek,very thick] (.17,.08) rectangle (.27,.91);}
 \column{.35\linewidth}
 \large The mimic prompt moves models farther from human interpretation choices in these examples.
 
@@ -668,12 +542,15 @@ low = same policy
 
 \begin{frame}[t]{The kitchen-sink answer.}
 \begin{columns}[T,onlytextwidth]
-\column{.63\linewidth}
-\includegraphics[width=\linewidth,height=.62\textheight,keepaspectratio]{discotrace_ppt/wall_of_text_answer_excerpt.png}
-\column{.35\linewidth}
-\large A human may answer in one paragraph. Gemini lists many possible mathematical framings; a community-style prompt makes this behavior worse.
-
+\column{.45\linewidth}
+\resultannotate{discotrace_ppt/num_interpretations_default_panel.png}{%
+\draw[familyseek,very thick] (.17,.08) rectangle (.27,.91);}
+\column{.53\linewidth}
+\includegraphics[width=.58\linewidth,height=.64\textheight,keepaspectratio]{discotrace_ppt/wall_of_text_answer.png}\par
+\small Gemini's answer to the language/math question spans many possible framings.
 \end{columns}
+\vfill
+\large A community-style prompt can make this breadth worse.
 \end{frame}
 
 \begin{frame}[t]{Next Steps}
