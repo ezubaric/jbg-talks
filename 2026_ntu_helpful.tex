@@ -1,0 +1,607 @@
+% In this talk, I’ll talk about how we can use silly games to understand the strengths and weaknesses of AIs. We first begin with games that test memory: testing the recall of obscure facts. While AI has been viewed as superhuman at this task, it isn’t universally so. We show that a new measure of adversarial datasets (the gap between humans and computers) is decreasing but not yet closed, with computers still struggling on abstract reasoning and knowing when they know the correct answer. Given these disparate skill sets, we then analyze how we can best build human and computer teams ito learn new facts and detect false statements. Finally, I close with a similar line of results for another silly language game, Diplomacy, where computers have still not reached dominance but can be used to assist human players think strategically and detect lies.”
+
+\documentclass[compress]{beamer}
+
+%\usepackage{beamerthemesplit}
+\usepackage{xmpmulti}
+
+\usepackage{booktabs}
+\usepackage{xfrac}
+\usepackage{graphicx,float,wrapfig, bbm}
+\usepackage{amsfonts, bbold, comment}
+\usepackage{mdwlist}
+\usepackage{subfigure}
+\usepackage{colortbl}
+\usepackage{overpic}
+\usepackage{pdfpages}
+\usepackage[normalem]{ulem}
+\usepackage{multirow}
+\usepackage{tikz}
+
+\pgfdeclareimage[width=\paperwidth]{mybackground}{../../common/boulder.pdf}
+
+\newcommand{\advscore}{\abr{AdvScore}}
+\newcommand{\tif}[0]{\abr{tif}}
+\newcommand{\twoplprob}[3]{ \frac{1}{1+\ex{-#3\left[ #1 - #2 \right] }  }}
+\newcommand{\iif}{\abr{iif}}
+\newcommand{\slda}[0]{\abr{slda}}
+\newcommand{\bm}[1]{\mbox{\boldmath$#1$}}
+\newcommand{\lda}[0]{\abr{lda}}
+\newcommand{\explain}[2]{\underbrace{#2}_{\mbox{\footnotesize{#1}}}}
+\newcommand{\itmspace}[0]{\hspace{2cm}}
+\newcommand{\pos}[1]{{\texttt{#1}}}
+\newcommand{\e}[2]{\mathbb{E}_{#1}\left[ #2 \right] }
+\newcommand{\ind}[1]{\mathbb{I}\left[ #1 \right] }
+\newcommand{\abr}[1]{\textsc{#1} }
+\newcommand{\ex}[1]{\mbox{exp}\left\{ #1\right\} }
+\newcommand{\g}{\, | \,}
+\newcommand{\citename}[1]{#1 }
+\newcommand{\fsi}[2]{
+\begin{frame}[plain]
+\vspace*{-1pt}
+\makebox[\linewidth]{\includegraphics[width=\paperwidth]{#1}}
+\begin{center}
+#2
+\end{center}
+\end{frame}
+}
+
+
+\newcommand{\danquote}[1]{
+
+\begin{flushright}
+\begin{overpic}[width=5.5cm,tics=10]{general_figures/speech_bubble}
+	\put(10,30) { \parbox{4cm}{#1 }}
+\end{overpic}
+\includegraphics[width=1.5cm]{general_figures/milkman_dan}
+\end{flushright}
+}
+
+
+\newcommand{\gfxd}[2]{
+	\begin{center}
+		\includegraphics[width=#2\linewidth]{diplomacy/#1}
+	\end{center}
+}
+
+\newcommand{\gfxt}[2]{
+\begin{center}
+	\includegraphics[width=#2\linewidth]{reading_tea_leaves/#1}
+\end{center}
+}
+
+\newcommand{\gfxi}[2]{
+\begin{center}
+	\includegraphics[width=#2\linewidth]{interpretability/#1}
+\end{center}
+}
+
+\newcommand{\gfxs}[2]{
+\begin{center}
+	\includegraphics[width=#2\linewidth]{simtrans/#1}
+\end{center}
+}
+
+\newcommand{\gfxq}[2]{
+\begin{center}
+	\includegraphics[width=#2\linewidth]{qb/#1}
+\end{center}
+}
+
+
+\newcommand{\gfxm}[2]{
+\begin{center}
+	\includegraphics[width=#2\linewidth]{mnemonic/#1}
+\end{center}
+}
+
+\newcommand{\gfxp}[2]{
+\begin{center}
+	\includegraphics[width=#2\linewidth]{planorama/#1}
+\end{center}
+}
+
+
+\newcommand{\gfxa}[2]{
+	\begin{center}
+		\includegraphics[width=#2\linewidth]{advcal/#1}
+	\end{center}
+}
+
+
+\newcommand{\gfxu}[2]{
+	\begin{center}
+		\includegraphics[width=#2\linewidth]{uncertainty/#1}
+	\end{center}
+}
+
+\definecolor{redditgreen}{RGB}{53,123,67}
+\definecolor{redditblue}{RGB}{48,101,164}
+\definecolor{redditred}{RGB}{177,67,57}
+\definecolor{familyanswer}{RGB}{55,119,30}
+\definecolor{familyseek}{RGB}{186,139,0}
+\definecolor{familycomment}{RGB}{103,79,160}
+\definecolor{familyredirect}{RGB}{58,120,207}
+\definecolor{familynoop}{RGB}{88,88,88}
+\newcommand{\familyshade}[4][.68\textheight]{%
+\begingroup\setlength{\fboxsep}{2pt}%
+\colorbox{#2!12}{\parbox[t][#1][t]{\dimexpr\linewidth-4pt\relax}{%
+\footnotesize\setlength{\leftmargini}{1.15em}%
+\textcolor{#2}{\bfseries #3}\par\smallskip #4}}
+\endgroup
+}
+\newcommand{\eligact}[1]{\includegraphics[height=.9em,keepaspectratio]{discotrace_ppt/star.png}\,#1}
+\newcommand{\ineligact}[1]{\textcolor{black!35}{#1}}
+\newcommand{\icontext}[4]{%
+\begingroup
+\setbeamercolor{block title}{bg=#2,fg=white}%
+\setbeamercolor{block body}{bg=#2!8,fg=black}%
+\begin{block}{\includegraphics[height=1.2em,keepaspectratio]{discotrace_ppt/#3}\hspace{.5em}#1}
+#4
+\end{block}
+\endgroup
+}
+
+\input{discotrace_ppt/rst_tree.tex}
+
+\newcommand{\rstexample}[1]{%
+\begin{center}
+\ifcase#1\relax
+\or
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[every node/.style={font=\footnotesize}]
+\node[draw,rounded corners,text width=5.2cm,align=center,anchor=north] (e1) at (-3,0) {1: Is the question "can math usefully describe a range of linguistic phenomena"};
+\node[draw,rounded corners,text width=5.2cm,align=center,anchor=north] (e2) at (3,0) {2: or is it "can math describe the totality of linguistic phenomena"?};
+\visible<2->{%
+\node[draw,rounded corners] (span) at (0,2) {1--2};
+\draw (span) -- (e1.north) (span) -- (e2.north);
+\node[redditred] at (0,1.35) {Condition};}
+\end{tikzpicture}}
+\or
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[every node/.style={font=\footnotesize},line width=.6pt]
+% The older interpretation remains, with smaller type to make room.
+\node[draw,rounded corners,text width=1.25cm,align=center,anchor=north,font=\tiny] (e1) at (-5.2,0) {1: Is the question "can math usefully describe a range of linguistic phenomena"};
+\node[draw,rounded corners,text width=1.25cm,align=center,anchor=north,font=\tiny] (e2) at (-3.65,0) {2: or is it "can math describe the totality of linguistic phenomena"?};
+\node[draw,rounded corners,text width=1.9cm,align=center,anchor=north] (e3) at (-1.8,0) {3: Does "describe" entail "};
+\node[draw,rounded corners,text width=1.9cm,align=center,anchor=north] (e4) at (.5,0) {4: accurately represents the causal sequence of production and comprehension processes};
+\node[draw,rounded corners,text width=1.9cm,align=center,anchor=north] (e5) at (2.8,0) {5: that actually occur in humans"};
+\node[draw,rounded corners,text width=1.9cm,align=center,anchor=north] (e6) at (5.1,0) {6: or does it just mean "produce similar output"?};
+\node[draw,rounded corners] (s12) at (-4.43,1.6) {1--2};
+\draw (s12) -- (e1.north) (s12) -- (e2.north);
+\node[redditred,font=\tiny] at (-4.4,.75) {Condition};
+\visible<2->{%
+\node[draw,rounded corners] (s45) at (1.65,.85) {4--5};
+\draw (s45) -- (e4.north) (s45) -- (e5.north);
+\node[redditred,font=\tiny] at (2.15,.4) {Elaboration};}
+\visible<3->{%
+\node[draw,rounded corners] (s35) at (-.65,1.65) {3--5};
+\draw (s35) -- (e3.north) (s35) -- (s45);
+\node[redditred,font=\tiny] at (-1.1,.9) {same-unit};}
+\visible<4->{%
+\node[draw,rounded corners] (s36) at (1.65,2.45) {3--6};
+\draw (s36) -- (s35) (s36) -- (e6.north);
+\node[redditred,font=\tiny] at (3.4,1.85) {Joint};
+\node[draw,rounded corners] (s16) at (-1.15,3.25) {1--6};
+\draw (s16) -- (s12) (s16) -- (s36);
+\node[redditred,font=\tiny] at (-2.85,2.65) {Joint};}
+\end{tikzpicture}}
+\or
+\rstfulltree{3}
+\or
+\rstfulltree{4}
+\or
+\rstfulltree{5}
+\fi
+\end{center}
+}
+
+
+\newif\ifjobtalk\jobtalktrue
+\newif\iflong\longtrue
+\newif\ifirt\irttrue
+\newif\ifdiplomacy\diplomacytrue
+
+\usetheme[
+          showdate=true,                     % show the date on the title page
+          alternativetitlepage=true,         % Use the fancy title page.
+          titlepagelogo=general_figures/shell,              % Logo for the fir\
+st page.
+          ]{UMD}
+
+
+\title[]{Helpful AI Models: You can't always get what you want, but you
+might get what you need}
+\author{ Jordan Boyd-Graber}
+\date{2026}
+
+\institute[] % (optional, but mostly needed)
+{University of Maryland}
+
+
+%gets rid of bottom navigation symbols
+\setbeamertemplate{navigation symbols}{}
+
+%gets rid of footer
+%will override 'frame number' instruction above
+%comment out to revert to previous/default definitions
+\setbeamertemplate{footline}{}
+
+\begin{document}
+
+\frame{
+\titlepage
+\tiny
+}
+
+
+\begin{frame}{Why do we use AI? (Ipsos)}
+
+	\gfxm{gen_ai_uses}{1.0}
+\end{frame}
+
+\begin{frame}{What do we mean by helpfulness?}
+	
+	\begin{block}{Bai, et al.: Training a Helpful and harmless Assistant}
+		Our goal is not to define or prescribe what ‘helpful’ and ‘harmless’ mean …, so for the most part we simply let our crowdworkers interpret these concepts 
+	\end{block}
+	\gfxm{correctness_vs_helpfulness}{1.0}
+	
+	\begin{block}{Our Definition}
+		A system is helpful if it provides responses that enable users to \alert<2>{maximally achieve their goals}
+	\end{block}
+	
+\end{frame}
+
+\begin{frame}{Helpfulness in Pictures}
+	
+	\only<3->{
+		\begin{block}{Alternative Definition of Helpfulness}
+			Increasing the skill of human--computer collaboration
+		\end{block}
+	}
+	
+	
+	\only<1>{\gfxa{skill_comp}{0.9}}
+	\only<2->{\gfxa{skill_hum}{0.9}}
+	\only<3->{\gfxa{skill_team}{0.9}}
+	
+	\begin{itemize}
+		\item Higher accuracy
+		\item Shorter time
+		\item Better creativity
+	\end{itemize}
+	
+\end{frame}
+
+\iflong
+\begin{frame}{The Old Days}
+	
+	\only<1>{\gfxm{prior_qa_0}{.9}}
+	\only<2>{\gfxm{prior_qa_1}{.9}}
+	\only<3->{\gfxm{prior_qa_2}{.9}}
+	\only<4>{User Goal identical to Development}
+\end{frame}
+
+\begin{frame}{How we ask questions today}
+	\gfxm{llm_today}{1.0}
+	\pause
+	Do user goals with LLMs match LLM development?
+\end{frame}
+
+\begin{frame}{What does it mean to be Helpful?}
+	
+	Users can now ask LLMs questions to support goals beyond correctness
+	
+	\begin{columns}
+		\column{.5\linewidth}
+		\gfxm{goal_fact}{1.0}
+		\column{.5\linewidth}
+		\gfxm{goal_learning}{1.0}
+	\end{columns}
+	
+	The answer shouldn't just be correct, but also logically consistent
+	
+\end{frame}
+\fi
+
+\begin{frame}{How LLMs are trained}
+	
+	\only<1>{\gfxm{llm_training}{1.0}}
+	
+	\only<1>{
+		\begin{columns}
+			\column{.3\linewidth}
+			Learn to mimic human-written texts (next-token prediction)
+			
+			
+			\column{.3\linewidth}
+			Fine-tuned to be safe, follow instructions, use a certain style, \dots
+			
+			
+			\column{.3\linewidth}
+			Check the model’s knowledge, ability to help users, \dots
+			
+		\end{columns}
+		
+	}
+	
+	\only<2>{\gfxm{llm_training_zoom}{.8}}
+	\only<3>{\gfxm{llm_zoom_1}{.8}}
+	\only<4>{\gfxm{llm_zoom_2}{.8}}
+	\only<5>{\gfxm{llm_zoom_3}{.8}}
+	
+\end{frame}
+
+
+\fsi{mnemonic/sychophancy_paper}{}
+\fsi{mnemonic/sychophancy_cartoon}{}
+
+
+
+\begin{frame}{Outline for Today}
+\begin{itemize}
+\item Programming: KARL / mnemonic learning; a good plan; (Im)paired programming
+\item Question answering: DiscoTrace and matching discourse expectations
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Helpfulness as Learning}
+	\begin{columns}
+		\column{.5\linewidth}
+			\includegraphics[width=.9\linewidth]{general_figures/nishant}
+		\column{.5\linewidth}
+			\gfxm{karl_paper}{.9}
+			\gfxm{mnemonic_paper}{.9}
+	\end{columns}
+\end{frame}
+
+\begin{frame}{Our Application: Learning Vocabulary}
+	
+	\gfxm{vocab}{.9}
+\end{frame}
+
+\begin{frame}{Using Mnmenonics to Learn}
+	
+	\gfxm{mnemonic}{.9}
+	
+	\textbf{Goal:} Build a mnemonic generator (SMART) to help students learn vocab
+	
+\end{frame}
+
+\begin{frame}{Teach SMART which mnemonics are \textbf{helpful} via preference training}
+	
+	\gfxm{preference}{.9}
+	
+	Preference training assumes users can predict what is helpful \dots
+	\pause
+	but it's hard to know \textit{a priori} what works
+	
+\end{frame}
+
+\begin{frame}{Flashcard Interface}
+	
+	47 Learners study with mnemonics from the SMART model in a flashcard app
+	
+	\only<1>{\gfxm{compliant_0}{.8}}
+	\only<2>{\gfxm{compliant_1}{.8}}
+	\only<3->{\gfxm{compliant_2}{.8}}
+	\only<4>{\gfxm{compliant_correct}{.8}}
+	
+\end{frame}
+
+
+\begin{frame}{What is helpful?}
+
+\begin{block}{Trace A ($n=3$)}
+\end{block}
+
+\begin{columns}
+	\column{.18\linewidth}
+	\gfxm{wrong_check}{1.0}
+	\column{.18\linewidth}
+	\gfxm{wrong_check}{1.0}
+	\column{.18\linewidth}
+	\gfxm{green_check}{1.0}
+	\column{.18\linewidth}
+	\column{.18\linewidth}
+\end{columns}
+
+
+
+\begin{block}{Trace B ($n=5$)}
+
+\end{block}
+\begin{columns}
+	\column{.18\linewidth}
+	\gfxm{wrong_check}{1.0}
+	\column{.18\linewidth}
+	\gfxm{wrong_check}{1.0}
+	\column{.18\linewidth}
+	\gfxm{wrong_check}{1.0}
+	\column{.18\linewidth}
+	\gfxm{wrong_check}{1.0}
+	\column{.18\linewidth}
+	\gfxm{green_check}{1.0}
+\end{columns}
+
+\pause
+
+Thus, we say that Trace A was more helpful.
+
+
+\end{frame}
+
+
+\begin{frame}{Expressed Preferences: What users \textbf{think} will help them.}
+	
+	
+	\only<1>{\gfxm{standard_preference_1}{.9}}
+	\only<2>{\gfxm{standard_preference_2}{.9}}
+	
+\end{frame}
+
+
+\begin{frame}{Do People Prefer What they Need?}
+	
+	\only<1>{\gfxm{preference_table_0}{.9}}
+	\only<2>{\gfxm{preference_table_1}{.9}}
+	\only<3>{\gfxm{preference_table_2}{.9}}
+	\only<4>{\gfxm{preference_table_3}{.9}}
+	
+\end{frame}
+
+\fsi{mnemonic/smart_system}{Learning, Model, Tuning}
+
+\iflong
+\begin{frame}{Eval}
+	
+	\only<1>{\gfxm{eval_0}{.6}}
+	\only<2>{\gfxm{eval_1}{.6}}
+	\only<3->{\gfxm{eval_2}{.6}}
+	
+\end{frame}
+\fi
+
+\fsi{mnemonic/mnemonic_recap}{}
+
+
+\begin{frame}{Helpfulness as Finding a Plan}
+	\begin{columns}
+		\column{.5\linewidth}
+			\includegraphics[width=.9\linewidth]{general_figures/nishant}
+		\column{.5\linewidth}
+			\begin{block}{A Good Plan is Hard to Find:
+Aligning LLMs with Preferences is Misaligned with What Helps Users}
+Nishant Balepur, Matthew Shu, Yoo Yeon Sung, Seraphina Goldfarb-Tarrant, Shi Feng, Fumeng Yang, Rachel Rudinger, and Jordan Boyd-Graber.  Empirical Methods in Natural Language Processing, 2025.
+\end{block}
+	\end{columns}
+\end{frame}
+
+\begin{frame}{How can Models Help Answer a Question?}
+
+\only<1>{\gfxp{plan_intro_0}{1.0}}
+\only<2->{\gfxp{plan_intro_1}{1.0}}
+
+\only<3->{
+\begin{block}{Benefits}
+\begin{itemize}
+%TODO: Add cites
+\item Guidance (Bansal et al., 2021): AI-assisted decision-making
+\item Scaffolding (Wood et al., 1976): Study aid for similar future questions
+\end{itemize}
+
+\end{block}
+
+}
+
+\end{frame}
+
+\begin{frame}{What's a Good Plan?}
+
+\only<1->{\gfxp{better_plan_top}{1.0}}
+
+\only<2-3>{\gfxp{better_plan_mid_0}{1.0}}
+\only<4>{\gfxp{better_plan_mid_1}{1.0}}
+
+
+\only<3->{\gfxp{better_plan_below}{1.0}}
+
+\end{frame}
+
+\begin{frame}{How much did the plan help?}
+
+\only<1->{\gfxp{IRT_motivation_0}{1.0}}
+
+\only<2->{\gfxp{IRT_motivation_1}{1.0}}
+
+We can’t just use accuracy/speed without considering human abilities
+
+
+%TODO: replace with images of Burt from Celebrity Jeopardy
+\end{frame}
+
+
+
+
+\begin{frame}{Measuring Helpfulness}
+
+\begin{block}{IRT Equation}
+\begin{equation}
+	p(c) = \frac{1}{1 + \ex{-\left( \theta_s - \beta_q\only<2->{\alert<2>{ + \delta_p}}}\right)}
+\end{equation}
+\end{block}
+
+% TODO: add arrow
+
+\begin{itemize}
+	\item IRT is essentially a regression, fit on people answering questions
+	\item $\delta_p$ is boost to skill / decrease difficulty
+	\item Complication: incorporating time
+\end{itemize}
+
+\end{frame}
+
+
+\begin{frame}{Results}
+
+	\only<1>{\gfxp{results_0}{1.0}}
+	\only<2>{\gfxp{results_1}{1.0}}
+	\only<3>{\gfxp{results_2}{1.0}}
+	\only<4>{\gfxp{results_3}{1.0}}
+	\only<5>{\gfxp{results_4}{1.0}}
+	\only<6>{\gfxp{results_5}{1.0}}
+
+\only<4>{Agreement matrix of preferences and helpfulness across humans and models}
+
+\only<5>{Nothing predicts what helps humans}
+
+\only<6>{Reward models + GPT don’t even know what helps GPT!}
+\end{frame}
+
+
+\begin{frame}{(Im)paired Programming: completing code versus understanding it}
+\begin{columns}[T]
+\column{.48\linewidth}
+\begin{block}{Question}
+Does an agent that edits code help people understand their code?
+\end{block}
+\begin{itemize}
+\item 54 CS students build a web based game.
+\item Agent edits code; chatbot users write code themselves.
+\item Then both groups answer comprehension questions and extend code without AI.
+\end{itemize}
+\column{.52\linewidth}
+\includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{impaired_programming/coding_study.pdf}
+\end{columns}
+\end{frame}
+
+\begin{frame}{(Im)paired Programming: results}
+\begin{columns}[T]
+\column{.5\linewidth}
+\includegraphics[width=\linewidth,height=.64\textheight,keepaspectratio]{impaired_programming/teaser.pdf}
+\column{.5\linewidth}
+\includegraphics[width=\linewidth,height=.64\textheight,keepaspectratio]{impaired_programming/box_plot.pdf}
+\end{columns}
+\begin{block}{Takeaway}
+Agents improve initial task accuracy, but users comprehend less and gain little when extending code alone.
+\end{block}
+\end{frame}
+
+\begin{frame}{(Im)paired Programming: why the tradeoff?}
+\begin{columns}[T]
+\column{.5\linewidth}
+\includegraphics[width=\linewidth,height=.55\textheight,keepaspectratio]{impaired_programming/regression_plot.pdf}
+\column{.5\linewidth}
+\includegraphics[width=\linewidth,height=.55\textheight,keepaspectratio]{impaired_programming/regression_plot_mediator_2.pdf}
+\end{columns}
+\begin{block}{Result}
+Better initial code supports extension, while lower comprehension works against it.
+\end{block}
+\end{frame}
+
+\input{discotrace_ppt/discotrace.tex}
+
+\end{document}
+
