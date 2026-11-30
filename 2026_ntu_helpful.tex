@@ -124,7 +124,7 @@
 \definecolor{familycomment}{RGB}{103,79,160}
 \definecolor{familyredirect}{RGB}{58,120,207}
 \definecolor{familynoop}{RGB}{88,88,88}
-\newcommand{\familyshade}[4][.68\textheight]{%
+\newcommand{\familyshade}[4][.61\textheight]{%
 \begingroup\setlength{\fboxsep}{2pt}%
 \colorbox{#2!12}{\parbox[t][#1][t]{\dimexpr\linewidth-4pt\relax}{%
 \footnotesize\setlength{\leftmargini}{1.15em}%
@@ -143,15 +143,30 @@
 \endgroup
 }
 
-\newcommand{\resultannotate}[2]{%
+\newcommand{\resultannotate}[3][.72\paperheight]{%
 \begin{tikzpicture}
-\node[anchor=south west,inner sep=0] (chart) at (0,0) {\includegraphics[width=\linewidth,height=.63\textheight,keepaspectratio]{#1}};
+\node[anchor=south west,inner sep=0] (chart) at (0,0) {\includegraphics[width=\linewidth,height=#1,keepaspectratio]{#2}};
 \begin{scope}[shift={(chart.south west)},x={($(chart.south east)-(chart.south west)$)},y={($(chart.north west)-(chart.south west)$)}]
-#2
+#3
 \end{scope}
 \end{tikzpicture}%
 }
 
+\newcommand{\geminiscroll}[2]{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (9.3,7);
+\begin{scope}
+\clip (0,0) rectangle (9,7);
+\node[anchor=north west,inner sep=0,yshift=#1] at (0,7) {\includegraphics[width=9cm]{discotrace_ppt/wall_of_text_answer.png}};
+\end{scope}
+\draw[black!35] (0,0) rectangle (9,7);
+\fill[black!12] (9.07,0) rectangle (9.2,7);
+\fill[black!55,rounded corners=1pt] (9.08,#2) rectangle ++(.11,1.1);
+\end{tikzpicture}%
+}
+
+% Use a literal double-quote glyph in the TikZ RST leaves.
+\newcommand{\rstq}{\char34}
 \input{discotrace_ppt/rst_tree.tex}
 
 \newcommand{\rstexample}[1]{%
@@ -160,8 +175,8 @@
 \or
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[every node/.style={font=\footnotesize}]
-\node[draw,rounded corners,text width=5.2cm,align=center,anchor=north] (e1) at (-3,0) {1: Is the question "can math usefully describe a range of linguistic phenomena"};
-\node[draw,rounded corners,text width=5.2cm,align=center,anchor=north] (e2) at (3,0) {2: or is it "can math describe the totality of linguistic phenomena"?};
+\node[draw,rounded corners,text width=5.2cm,align=center,anchor=north] (e1) at (-3,0) {1: Is the question \rstq{}can math usefully describe a range of linguistic phenomena\rstq{}};
+\node[draw,rounded corners,text width=5.2cm,align=center,anchor=north] (e2) at (3,0) {2: or is it \rstq{}can math describe the totality of linguistic phenomena\rstq{}?};
 \visible<2->{%
 \node[draw,rounded corners] (span) at (0,2) {1--2};
 \draw (span) -- (e1.north) (span) -- (e2.north);
@@ -171,12 +186,12 @@
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[every node/.style={font=\footnotesize},line width=.6pt]
 % The older interpretation remains, with smaller type to make room.
-\node[draw,rounded corners,text width=1.25cm,align=center,anchor=north,font=\tiny] (e1) at (-5.2,0) {1: Is the question "can math usefully describe a range of linguistic phenomena"};
-\node[draw,rounded corners,text width=1.25cm,align=center,anchor=north,font=\tiny] (e2) at (-3.65,0) {2: or is it "can math describe the totality of linguistic phenomena"?};
-\node[draw,rounded corners,text width=1.9cm,align=center,anchor=north] (e3) at (-1.8,0) {3: Does "describe" entail "};
+\node[draw,rounded corners,text width=1.25cm,align=center,anchor=north,font=\tiny] (e1) at (-5.2,0) {1: Is the question \rstq{}can math usefully describe a range of linguistic phenomena\rstq{}};
+\node[draw,rounded corners,text width=1.25cm,align=center,anchor=north,font=\tiny] (e2) at (-3.65,0) {2: or is it \rstq{}can math describe the totality of linguistic phenomena\rstq{}?};
+\node[draw,rounded corners,text width=1.9cm,align=center,anchor=north] (e3) at (-1.8,0) {3: Does \rstq{}describe\rstq{} entail \rstq{}};
 \node[draw,rounded corners,text width=1.9cm,align=center,anchor=north] (e4) at (.5,0) {4: accurately represents the causal sequence of production and comprehension processes};
-\node[draw,rounded corners,text width=1.9cm,align=center,anchor=north] (e5) at (2.8,0) {5: that actually occur in humans"};
-\node[draw,rounded corners,text width=1.9cm,align=center,anchor=north] (e6) at (5.1,0) {6: or does it just mean "produce similar output"?};
+\node[draw,rounded corners,text width=1.9cm,align=center,anchor=north] (e5) at (2.8,0) {5: that actually occur in humans\rstq{}};
+\node[draw,rounded corners,text width=1.9cm,align=center,anchor=north] (e6) at (5.1,0) {6: or does it just mean \rstq{}produce similar output\rstq{}?};
 \node[draw,rounded corners] (s12) at (-4.43,1.6) {1--2};
 \draw (s12) -- (e1.north) (s12) -- (e2.north);
 \node[redditred,font=\tiny] at (-4.4,.75) {Condition};
@@ -209,7 +224,6 @@
 
 \newif\ifjobtalk\jobtalktrue
 \newif\iflong\longtrue
-\newif\ifirt\irttrue
 \newif\ifdiplomacy\diplomacytrue
 
 \usetheme[
@@ -226,7 +240,13 @@ might get what you need}
 \date{2026}
 
 \institute[] % (optional, but mostly needed)
-{University of Maryland}
+{Nanyang Technological University and University of Maryland (adjunct)}
+
+\titlegraphic{%
+\includegraphics[height=.13\paperheight,keepaspectratio]{discotrace_ppt/ntu_shield.png}%
+\hspace{1.2em}%
+\includegraphics[height=.13\paperheight,keepaspectratio]{discotrace_ppt/ccds_title_logo.png}%
+}
 
 
 %gets rid of bottom navigation symbols
@@ -263,26 +283,6 @@ might get what you need}
 	
 \end{frame}
 
-\begin{frame}{Helpfulness in Pictures}
-	
-	\only<3->{
-		\begin{block}{Alternative Definition of Helpfulness}
-			Increasing the skill of human--computer collaboration
-		\end{block}
-	}
-	
-	
-	\only<1>{\gfxa{skill_comp}{0.9}}
-	\only<2->{\gfxa{skill_hum}{0.9}}
-	\only<3->{\gfxa{skill_team}{0.9}}
-	
-	\begin{itemize}
-		\item Higher accuracy
-		\item Shorter time
-		\item Better creativity
-	\end{itemize}
-	
-\end{frame}
 
 \iflong
 \begin{frame}{The Old Days}
@@ -350,10 +350,38 @@ might get what you need}
 
 
 \begin{frame}{Outline for Today}
-\begin{itemize}
-\item Programming: KARL / mnemonic learning; a good plan; (Im)paired programming
-\item Question answering: DiscoTrace and matching discourse expectations
-\end{itemize}
+\begin{columns}[T,onlytextwidth]
+\column{.25\linewidth}
+\includegraphics[width=\linewidth,height=.18\textheight,keepaspectratio]{mnemonic/smart_system.png}
+\column{.72\linewidth}
+{\large\bfseries Learning}\par
+KARL optimizes mnemonic retention.
+\end{columns}
+\vspace{2ex}
+\begin{columns}[T,onlytextwidth]
+\column{.25\linewidth}
+\includegraphics[width=\linewidth,height=.18\textheight,keepaspectratio]{planorama/plan_intro_1.png}
+\column{.72\linewidth}
+{\large\bfseries Answering structured questions}\par
+Guide users toward answering.
+\end{columns}
+\vspace{2ex}
+\begin{columns}[T,onlytextwidth]
+\column{.25\linewidth}
+\includegraphics[width=\linewidth,height=.18\textheight,keepaspectratio]{impaired_programming/coding_study.pdf}
+\column{.72\linewidth}
+{\large\bfseries (Im)paired programming}\par
+Current AI systems impede understanding.
+\end{columns}
+\vspace{2ex}
+\begin{columns}[T,onlytextwidth]
+\column{.25\linewidth}
+\includegraphics[width=\linewidth,height=.18\textheight,keepaspectratio]{discotrace_ppt/building_discotrace.png}
+\column{.72\linewidth}
+{\large\bfseries DiscoTrace}\par
+Understand differences between human and computer answers\\
+{\small EMNLP Best Paper.}
+\end{columns}
 \end{frame}
 
 
@@ -520,38 +548,10 @@ Nishant Balepur, Matthew Shu, Yoo Yeon Sung, Seraphina Goldfarb-Tarrant, Shi Fen
 
 \end{frame}
 
-\begin{frame}{How much did the plan help?}
-
-\only<1->{\gfxp{IRT_motivation_0}{1.0}}
-
-\only<2->{\gfxp{IRT_motivation_1}{1.0}}
-
-We can’t just use accuracy/speed without considering human abilities
-
-
-%TODO: replace with images of Burt from Celebrity Jeopardy
-\end{frame}
 
 
 
 
-\begin{frame}{Measuring Helpfulness}
-
-\begin{block}{IRT Equation}
-\begin{equation}
-	p(c) = \frac{1}{1 + \ex{-\left( \theta_s - \beta_q\only<2->{\alert<2>{ + \delta_p}}}\right)}
-\end{equation}
-\end{block}
-
-% TODO: add arrow
-
-\begin{itemize}
-	\item IRT is essentially a regression, fit on people answering questions
-	\item $\delta_p$ is boost to skill / decrease difficulty
-	\item Complication: incorporating time
-\end{itemize}
-
-\end{frame}
 
 
 \begin{frame}{Results}
@@ -571,44 +571,90 @@ We can’t just use accuracy/speed without considering human abilities
 \end{frame}
 
 
+\begin{frame}{(Im)paired Programming}
+\begin{columns}[T,onlytextwidth]
+\column{.67\linewidth}
+{\LARGE Coding Agents Improve Productivity but Harm Understanding}\par\bigskip
+{\small Nishant Balepur, Connor Baumler, Valerie Chen, Eunsol Choi, Rachel Rudinger, and Jordan Lee Boyd-Graber}\par\medskip
+{\small arXiv preprint \href{https://arxiv.org/abs/2607.26375}{arXiv:2607.26375} (2026)}
+\column{.29\linewidth}
+\includegraphics[width=\linewidth,height=.7\textheight,keepaspectratio]{general_figures/nishant.png}
+\end{columns}
+\end{frame}
+
+
 \begin{frame}{(Im)paired Programming: completing code versus understanding it}
+\includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{impaired_programming/coding_study.pdf}
+
 \begin{columns}[T]
 \column{.48\linewidth}
 \begin{block}{Question}
 Does an agent that edits code help people understand their code?
 \end{block}
+\column{.52\linewidth}
 \begin{itemize}
 \item 54 CS students build a web based game.
 \item Agent edits code; chatbot users write code themselves.
 \item Then both groups answer comprehension questions and extend code without AI.
 \end{itemize}
-\column{.52\linewidth}
-\includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{impaired_programming/coding_study.pdf}
+
 \end{columns}
+\end{frame}
+
+
+\begin{frame}{Coding agents improve completion but harm comprehension}
+\centering
+\only<1>{\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{impaired_programming/teaser_reveal_1.png}}
+\only<2>{\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{impaired_programming/teaser_reveal_2.png}}
+\only<3>{\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{impaired_programming/teaser_reveal_3.png}}
+\only<4>{\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{impaired_programming/teaser_reveal_4.png}}
+\only<5>{\includegraphics[width=\linewidth,height=.53\textheight,keepaspectratio]{impaired_programming/teaser.pdf}}\par\medskip
+\small Agent users completed the initial task more accurately, but understood the code less well and saw little benefit on the independent extension task.
 \end{frame}
 
 \begin{frame}{(Im)paired Programming: results}
-\begin{columns}[T]
-\column{.5\linewidth}
-\includegraphics[width=\linewidth,height=.64\textheight,keepaspectratio]{impaired_programming/teaser.pdf}
-\column{.5\linewidth}
-\includegraphics[width=\linewidth,height=.64\textheight,keepaspectratio]{impaired_programming/box_plot.pdf}
-\end{columns}
-\begin{block}{Takeaway}
-Agents improve initial task accuracy, but users comprehend less and gain little when extending code alone.
-\end{block}
+\centering
+\only<1>{\includegraphics[width=.90\linewidth,height=.45\textheight,keepaspectratio]{impaired_programming/box_plot_reveal_1.png}}
+\only<2>{\includegraphics[width=.90\linewidth,height=.45\textheight,keepaspectratio]{impaired_programming/box_plot_reveal_2.png}}
+\only<3>{\includegraphics[width=.90\linewidth,height=.45\textheight,keepaspectratio]{impaired_programming/box_plot_extension_accuracy_focus.png}}
+\only<4>{\includegraphics[width=.90\linewidth,height=.45\textheight,keepaspectratio]{impaired_programming/box_plot_reveal_3.png}}
+\only<5>{\includegraphics[width=.90\linewidth,height=.45\textheight,keepaspectratio]{impaired_programming/box_plot_reveal_4.png}}
+\par\smallskip
+\includegraphics[width=.55\linewidth,height=.065\textheight,keepaspectratio]{impaired_programming/box_plot_legend.png}
+\par\medskip
+\small\only<1>{The groups had similar background web-programming ability.}
+\only<2>{Agents improved initial-task accuracy; extension accuracy was similar.}
+\only<3>{Extension-task accuracy was similar across groups.}
+\only<4>{Agent users submitted the initial task faster; extension times were similar.}
+\only<5>{Agent users recalled less of their code and scored lower on code reasoning.}
+\end{frame}
+
+\begin{frame}{(Im)paired Programming: different outcomes}
+\centering
+\only<1>{\includegraphics[width=.90\linewidth,height=.48\textheight,keepaspectratio]{impaired_programming/regression_plot_reveal_1.png}}
+\only<2>{\includegraphics[width=.90\linewidth,height=.48\textheight,keepaspectratio]{impaired_programming/regression_plot_reveal_2.png}}
+\only<3>{\includegraphics[width=.90\linewidth,height=.48\textheight,keepaspectratio]{impaired_programming/regression_plot_reveal_3.png}}
+\vfill
+\small Background skill predicts initial accuracy, comprehension, and extension differently for agent and chatbot users.
 \end{frame}
 
 \begin{frame}{(Im)paired Programming: why the tradeoff?}
-\begin{columns}[T]
-\column{.5\linewidth}
-\includegraphics[width=\linewidth,height=.55\textheight,keepaspectratio]{impaired_programming/regression_plot.pdf}
-\column{.5\linewidth}
-\includegraphics[width=\linewidth,height=.55\textheight,keepaspectratio]{impaired_programming/regression_plot_mediator_2.pdf}
-\end{columns}
-\begin{block}{Result}
-Better initial code supports extension, while lower comprehension works against it.
-\end{block}
+\centering
+\includegraphics[width=.88\linewidth,height=.50\textheight,keepaspectratio]{impaired_programming/regression_plot_mediator_2.pdf}\par\medskip
+\small Better initial code supports extension, while lower comprehension works against it.
+\end{frame}
+
+\begin{frame}{Changing gears: from helpfulness to interaction}
+\large
+We have seen that preference-tuned AI does not always help people achieve their goals.
+\pause
+\vspace{2ex}
+
+Why? Returning to question answering:
+\begin{enumerate}
+\item Do people interact differently with other people than with AI?
+\item Can we measure that difference?
+\end{enumerate}
 \end{frame}
 
 \input{discotrace_ppt/discotrace.tex}
