@@ -1,4 +1,4 @@
-% In this talk, I’ll talk about how we can use silly games to understand the strengths and weaknesses of AIs. We first begin with games that test memory: testing the recall of obscure facts. While AI has been viewed as superhuman at this task, it isn’t universally so. We show that a new measure of adversarial datasets (the gap between humans and computers) is decreasing but not yet closed, with computers still struggling on abstract reasoning and knowing when they know the correct answer. Given these disparate skill sets, we then analyze how we can best build human and computer teams ito learn new facts and detect false statements. Finally, I close with a similar line of results for another silly language game, Diplomacy, where computers have still not reached dominance but can be used to assist human players think strategically and detect lies.”
+
 
 \documentclass[compress]{beamer}
 
@@ -675,6 +675,91 @@ Why? Returning to question answering:
 \end{frame}
 
 \input{discotrace_ppt/discotrace.tex}
+
+
+\begin{frame}[t]{Is AI helpful?}
+\begin{columns}[T,onlytextwidth]
+\column{.48\linewidth}
+\begin{block}{The 2025 question}
+\begin{itemize}
+\item LLMs can be unreliable and sycophantic.
+\item Neither model preference nor human preference alone tells us what helps.
+\item We need application-specific outcomes, often after several turns.
+\end{itemize}
+\end{block}
+\column{.48\linewidth}
+\begin{block}{What these studies add}
+\begin{itemize}
+\item Code agents can improve completion while reducing comprehension.
+\item QA responses can sound good---are they helpful?
+\item Helpfulness depends on what users can do afterward.
+\end{itemize}
+\end{block}
+\end{columns}
+\vfill
+\centering\Large Measure the outcome of the interaction, not just the immediate answer.
+\end{frame}
+
+\begin{frame}[t]{Ongoing directions}
+\begin{columns}[T,onlytextwidth]
+\column{.49\linewidth}
+{\Large\bfseries Tasks}\par\medskip
+\begin{itemize}
+\item Support code understanding as well as task completion.
+\item Test what people can change and explain without the assistant.
+\item Backpropagate success
+\item Negotiation / theory of mind
+\end{itemize}
+\column{.49\linewidth}
+{\Large\bfseries Question answering}\par\medskip
+\begin{itemize}
+\item Plan discourse moves over multiple turns.
+\item Personalize to community and user expectations.
+\item Test these policies in applications such as maternal health.
+\end{itemize}
+\end{columns}
+\vfill
+\centering
+\includegraphics[height=.23\textheight,keepaspectratio]{discotrace_ppt/baby.jpg}
+\end{frame}
+
+\begin{frame}[t]{Next steps: negotiation and complementary skills}
+\begin{columns}[T,onlytextwidth]
+\column{.48\linewidth}
+{\large\bfseries Negotiation in Diplomacy}\par\smallskip
+\includegraphics[width=\linewidth,height=.36\textheight,keepaspectratio]{general_figures/diplomacy.png}\par\medskip
+\small Study how AI affects trust, cooperation, and deception in human negotiation.\par\smallskip
+{\scriptsize \href{https://aclanthology.org/2024.acl-long.672/}{Wongkamjan et al., ACL 2024}}
+\column{.48\linewidth}
+{\large\bfseries Jagged frontier (CAIMIRA)}\par\smallskip
+\includegraphics[height=.36\textheight,keepaspectratio]{advcal/caimira_abductive_skills.png}\hfill
+\includegraphics[height=.36\textheight,keepaspectratio]{advcal/caimira_science_skills.png}\par\medskip
+\small Measure where human and AI strengths diverge across skills.\par\smallskip
+{\scriptsize \href{https://aclanthology.org/2024.emnlp-main.1201/}{Gor et al., EMNLP 2024}}
+\end{columns}
+\end{frame}
+
+
+\begin{frame}[plain]
+\centering
+\includegraphics[width=\linewidth,height=.94\paperheight,keepaspectratio]{discotrace_ppt/ntu_hive.png}
+\end{frame}
+
+\begin{frame}[plain]
+\centering
+\includegraphics[width=\linewidth,height=\paperheight,keepaspectratio]{discotrace_ppt/slide54_rendered.png}
+\end{frame}
+
+\fsi{discotrace_ppt/neha_bp}{}
+\fsi{discotrace_ppt/dong_best_paper}{}
+
+
+\begin{frame}[plain]
+\centering
+\includegraphics[width=\linewidth,height=\paperheight,keepaspectratio]{discotrace_ppt/slide55_rendered.png}
+\end{frame}
+
+
 
 \end{document}
 
